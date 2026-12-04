@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -23,6 +24,13 @@ public class PlayerController : MonoBehaviour
     public Transform firePoint;
     public float fireRate = 0.25f;
 
+    [Header("Flare Ammo")]
+    [SerializeField, Min(0)] private int maxFlareAmmo = 10;
+    [SerializeField, Min(0)] private int flareAmmo = 10;
+
+    public int FlareAmmo => flareAmmo;
+    public int MaxFlareAmmo => maxFlareAmmo;
+
     [Header("Ground Check")]
     public Transform groundCheck;
     public float groundCheckDistance = 0.1f;
@@ -45,7 +53,7 @@ public class PlayerController : MonoBehaviour
     // Slope state, updated each ground check in HandleGroundAndSlope()
     private Vector2 groundNormal = Vector2.up;
     private float currentSlopeAngle;
-    private bool isGrounded;
+    public bool isGrounded;
     private bool onSlope;
 
     private Rigidbody2D rb;
@@ -58,16 +66,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject bodyLight;
     [SerializeField] private GameObject jets;
 
-    [SerializeField] private Collider2D feetCollider;
-
     private Vector2 moveInput;
     private bool jumpPressed;
     private bool jumpHeld;
-    private bool jumpPeaked = true;
+    private bool jumpPeaked;
     private bool flarePressed;
     private bool firePressed;
     private bool toggleLightPressed;
-    private bool toggleLightHeld;
     private bool aimHeld;
     private bool jetpackHeld;
 
@@ -82,12 +87,19 @@ public class PlayerController : MonoBehaviour
     
     private bool controlsEnabled = true;
     public bool ControlsEnabled => controlsEnabled;
-    
+
+
+
     void Awake()
-    {
+    {   
         spriteRenderer = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
-        defaultGravityScale = rb.gravityScale;
+        defaultGravityScale = rb.gravityScale;  
+        maxFlareAmmo = Mathf.Max(0, maxFlareAmmo);
+        flareAmmo = Mathf.Clamp(flareAmmo, 0, maxFlareAmmo);
+
+        if (GetComponent<PlayerAnimationDriver>() == null)
+            gameObject.AddComponent<PlayerAnimationDriver>();
 
         if (GetComponent<HealthSystem>() == null)
             gameObject.AddComponent<HealthSystem>();
@@ -178,7 +190,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnToggleLight(InputValue value)
     {
-        toggleLightPressed = toggleLightHeld = !isStunned && value.isPressed;
+        toggleLightPressed = !isStunned && value.isPressed;
     }
     
     void FixedUpdate()
@@ -215,7 +227,7 @@ public class PlayerController : MonoBehaviour
     {
         float dynamicCheckDistance = groundCheckDistance + Mathf.Abs(rb.linearVelocity.x) * Time.fixedDeltaTime;
 
-        Bounds b = feetCollider.bounds;
+        Bounds b = GetComponent<Collider2D>().bounds;
         float checkDistance = 0.05f;
         float widthShrink = 0.02f; // avoids catching walls
 
@@ -238,7 +250,6 @@ public class PlayerController : MonoBehaviour
         RaycastHit2D hitRight = Physics2D.Raycast(rayOriginRight, Vector2.down, dynamicCheckDistance, groundLayer);
 
         bool hitAny = hit.collider != null || hitLeft.collider != null || hitRight.collider != null;
-        float raycastAngle = 0;
 
         if (hitAny)
         {
@@ -255,7 +266,7 @@ public class PlayerController : MonoBehaviour
                 normal = hit.normal;
 
             raycastNormal = normal;
-            raycastAngle = Vector2.Angle(raycastNormal, Vector2.up);
+            float raycastAngle = Vector2.Angle(raycastNormal, Vector2.up);
 
             // raycastAngle <= maxSlopeAngle is useful for slopes that are too steep to stand on
             bool isValidAngle = raycastAngle <= maxSlopeAngle;
@@ -263,10 +274,10 @@ public class PlayerController : MonoBehaviour
 
             isGrounded = isValidAngle && !isJumpingUp;
         }
-        if (jumpPeaked)
-            isGrounded = raycastAngle <= maxSlopeAngle && hit.collider != null;
         else
+        {
             isGrounded = false;
+        }
 
         // --- Pick which normal to trust ---
         // Contacts are more accurate but a frame stale; only trust them if they
@@ -374,6 +385,10 @@ public class PlayerController : MonoBehaviour
                 else
                 {
                     rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, deceleration * Time.fixedDeltaTime);
+
+                    // TODO: perhaps fuel should regen whenever grounded
+                    if (fuel < maxFuel)
+                        fuel = Mathf.Min(fuel + 5, maxFuel);
                 }
             }
             else
@@ -391,15 +406,17 @@ public class PlayerController : MonoBehaviour
                     // simple friction when no input
                     float newX = Mathf.MoveTowards(rb.linearVelocity.x, 0f, deceleration * Time.fixedDeltaTime);
                     rb.linearVelocity = new Vector2(newX, rb.linearVelocity.y);
+
+                    // TODO: perhaps fuel should regen whenever grounded
+                    if (fuel < maxFuel)
+                        fuel = Mathf.Min(fuel + 5, maxFuel);
                 }
             }
 
             if (!onSlope && !jumpHeld && rb.linearVelocity.y > 0f)
+            {
                 rb.linearVelocityY = 0;
-
-            // fuel should regen when grounded and not jetpacking
-            if (fuel < maxFuel && !jetpackHeld)
-                fuel = Mathf.Min(fuel + 5, maxFuel);
+            }
         }
         else
         {
@@ -452,12 +469,9 @@ public class PlayerController : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x + launchVelocity.x, launchVelocity.y);
             //AudioManager.Instance.PlayJump();
         }
-        if (rb.linearVelocityY < 0)
-            jumpPeaked = true;
-            
         if (!jumpPeaked)
         {
-            if ((!jumpHeld && !jetpackHeld) && rb.linearVelocity.y > 0)
+            if (!jumpHeld && rb.linearVelocity.y > 0)
             {
                 rb.linearVelocityY = 0;
                 jumpPeaked = true;
@@ -482,20 +496,36 @@ public class PlayerController : MonoBehaviour
 
     void HandleFlare()
     {
-        if (flarePressed && fireCooldown <= 0f)
+        if (!flarePressed || fireCooldown > 0f || flareAmmo <= 0 || flarePrefab == null)
+            return;
+
+        Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
+        Vector2 spawnDir = moveInput != Vector2.zero ? moveInput : (facingLeft ? Vector3.left : Vector3.right);
+        GameObject flareObject = Instantiate(flarePrefab, spawnPos, Quaternion.identity);
+        Flare flare = flareObject.GetComponent<Flare>();
+
+        if (flare == null)
         {
-            fireCooldown = fireRate * 2;
-            Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
-            Vector2 spawnDir = moveInput != Vector2.zero ? moveInput : (facingLeft ? Vector3.left : Vector3.right);
-            Instantiate(flarePrefab, spawnPos, Quaternion.identity)
-                .GetComponent<Flare>().SetDirection(spawnDir);
+            Destroy(flareObject);
+            return;
         }
+
+        flare.SetDirection(spawnDir);
+        flareAmmo--;
+        fireCooldown = fireRate * 2f;
+    }
+
+    public bool AddFlareAmmo(int amount)
+    {
+        if (amount <= 0 || flareAmmo >= maxFlareAmmo)
+            return false;
+
+        flareAmmo = Mathf.Min(maxFlareAmmo, flareAmmo + amount);
+        return true;
     }
 
     void HandleToggleLight()
     {
-        // TODO: check duration of button held, longHold to turn off all lights, otherwise toggle
-
         if (!toggleLightPressed)
             return;
 
@@ -511,18 +541,14 @@ public class PlayerController : MonoBehaviour
         if (firstLight == flashlight)
         {
             flashlight.SetActive(!flashlight.activeSelf);
-            while (toggleLightHeld)
-                yield return null;
-
+            yield return new WaitForSeconds(0.05f);
             bodyLight.GetComponent<Light2D>().intensity = 1f;
         }
         else
         {
             // body light should always be on, but its intensity will be reduced when flashlight is on
             bodyLight.GetComponent<Light2D>().intensity = 0.05f;
-            while (toggleLightHeld)
-                yield return null;
-
+            yield return new WaitForSeconds(0.05f);
             flashlight.SetActive(!flashlight.activeSelf);
         }
     }
