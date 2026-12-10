@@ -9,11 +9,17 @@ EditorBuildSettings:
     path: Assets/Scenes/AlexScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/GymScene.unity
+    path: Assets/Scenes/Rooms/GymScene.unity
     guid: 0abcf9670fd52024ba3f23e14363c415
   - enabled: 0
     path: Assets/Scenes/TestPlatforming1.unity
     guid: 4fcee6a0a27dc034e872ede1d4e35d33
+  - enabled: 0
+    path: Assets/Scenes/PersistentScene.unity
+    guid: fac7877da41564e4985caafea12610ab
+  - enabled: 1
+    path: Assets/Scenes/Rooms/Obstacle.unity
+    guid: f44e4cdc0368ce449ad1ef4e68e3cc2e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
