@@ -15,6 +15,7 @@ public class PauseMenu : MonoBehaviour
     private GameObject root;
     private GameObject[] panels;
     private Image[] tabImages;
+    private Text saveStatus;
     private GameObject ownEventSystem;
     private bool paused;
     private bool inStartMenu;
@@ -80,7 +81,28 @@ public class PauseMenu : MonoBehaviour
         {
             EnsureEventSystem();
             ShowTab(0);
+            saveStatus.text = ""; // clear the message from last time
         }
+    }
+
+    void SaveGame()
+    {
+        var player = FindAnyObjectByType<PlayerSaveable>();
+
+        if (player == null)
+        {
+            saveStatus.text = "No player to save";
+            Debug.LogWarning("Save failed: add PlayerSaveable to your player.");
+            return;
+        }
+
+        saveStatus.text = player.Save() ? "Game saved" : "Save failed";
+    }
+
+    void ClearSave()
+    {
+        SaveSystem.Delete();
+        saveStatus.text = "Save cleared";
     }
 
     void ShowTab(int index)
@@ -161,6 +183,38 @@ public class PauseMenu : MonoBehaviour
             AddLabel(panel, TabNames[i] + " (coming soon)", 40);
             panels[i] = panel.gameObject;
         }
+
+        // Save button, bottom center, visible on every tab
+        var save = NewRect("SaveButton", overlay);
+        save.anchorMin = save.anchorMax = save.pivot = new Vector2(0.5f, 0f);
+        save.anchoredPosition = new Vector2(0f, 20f);
+        save.sizeDelta = new Vector2(300f, 70f);
+        var saveImage = save.gameObject.AddComponent<Image>();
+        saveImage.color = new Color(0.25f, 0.6f, 0.35f, 1f);
+        var saveButton = save.gameObject.AddComponent<Button>();
+        saveButton.targetGraphic = saveImage;
+        saveButton.onClick.AddListener(SaveGame);
+        AddLabel(save, "Save Game", 32);
+
+        // Clear Save button, to the left of Save
+        var clear = NewRect("ClearSaveButton", overlay);
+        clear.anchorMin = clear.anchorMax = clear.pivot = new Vector2(0.5f, 0f);
+        clear.anchoredPosition = new Vector2(-320f, 20f);
+        clear.sizeDelta = new Vector2(300f, 70f);
+        var clearImage = clear.gameObject.AddComponent<Image>();
+        clearImage.color = new Color(0.7f, 0.25f, 0.25f, 1f);
+        var clearButton = clear.gameObject.AddComponent<Button>();
+        clearButton.targetGraphic = clearImage;
+        clearButton.onClick.AddListener(ClearSave);
+        AddLabel(clear, "Clear Save", 32);
+
+        // "Game saved" message to the right of the button
+        var status = NewRect("SaveStatus", overlay);
+        status.anchorMin = status.anchorMax = new Vector2(0.5f, 0f);
+        status.pivot = new Vector2(0f, 0f);
+        status.anchoredPosition = new Vector2(170f, 20f);
+        status.sizeDelta = new Vector2(400f, 70f);
+        saveStatus = AddLabel(status, "", 28);
     }
 
     static RectTransform NewRect(string name, Transform parent)
@@ -177,7 +231,7 @@ public class PauseMenu : MonoBehaviour
         r.offsetMin = r.offsetMax = Vector2.zero;
     }
 
-    static void AddLabel(Transform parent, string text, int size)
+    static Text AddLabel(Transform parent, string text, int size)
     {
         var r = NewRect("Label", parent);
         Stretch(r);
@@ -188,5 +242,6 @@ public class PauseMenu : MonoBehaviour
         t.alignment = TextAnchor.MiddleCenter;
         t.color = Color.white;
         t.raycastTarget = false;
+        return t;
     }
 }
