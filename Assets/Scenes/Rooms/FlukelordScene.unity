@@ -845,6 +845,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1618436618864332940, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
+      propertyPath: offsetTime
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 8050465856200035237, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
       propertyPath: m_Name
       value: GasPocket (2)
@@ -1549,6 +1553,10 @@ PrefabInstance:
     - target: {fileID: 243128282361902137, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1618436618864332940, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
+      propertyPath: offsetTime
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8050465856200035237, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
       propertyPath: m_Name

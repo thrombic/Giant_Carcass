@@ -379,7 +379,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
   targetScene: Obstacle
-  targetSpawnId: ObstacleRight
+  targetSpawnId: Right
   playerTag: Player
   requireInteract: 0
   interactKey: 119
@@ -611,7 +611,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed670bdc1fdaf7c4ba9b924f603b56bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
-  id: Default
+  id: Right
   faceDirection: 0
 --- !u!4 &284120689
 Transform:
@@ -2845,7 +2845,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed670bdc1fdaf7c4ba9b924f603b56bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
-  id: GymLeft
+  id: Left
   faceDirection: 0
 --- !u!4 &1646969278
 Transform:
@@ -3307,7 +3307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
   targetScene: Obstacle
-  targetSpawnId: ObstacleLeft
+  targetSpawnId: Left
   playerTag: Player
   requireInteract: 0
   interactKey: 119
@@ -3594,6 +3594,6 @@ SceneRoots:
   - {fileID: 2000000101}
   - {fileID: 1646969278}
   - {fileID: 284120689}
-  - {fileID: 1887765268}
   - {fileID: 131175800}
+  - {fileID: 1887765268}
   - {fileID: 686423624}

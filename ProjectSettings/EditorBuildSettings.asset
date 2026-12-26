@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/TestPlatforming1.unity
     guid: 4fcee6a0a27dc034e872ede1d4e35d33
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/PersistentScene.unity
     guid: fac7877da41564e4985caafea12610ab
   - enabled: 1
