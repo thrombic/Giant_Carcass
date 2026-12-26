@@ -95,10 +95,11 @@ public abstract class EnemyBase : MonoBehaviour
             return;
 
         HealthSystem playerHealth = target.GetComponent<HealthSystem>();
-        PlayerDamageReceiver playerDamageReceiver = target.GetComponent<PlayerDamageReceiver>();
+        PlayerDamageReceiver playerDamageReceiver = playerHealth.GetComponent<PlayerDamageReceiver>();
 
-        if (playerHealth != null && playerDamageReceiver != null && !playerDamageReceiver.IsInvincible)
+        if (playerHealth != null && !playerDamageReceiver.IsInvincible)
         {
+            knockbackPlayerRoutine = playerDamageReceiver.ApplyStunAndKnockback((target.transform.position - transform.position).normalized, knockbackForce);
             playerHealth.TakeDamage(contactDamage);
             StartCoroutine(knockbackPlayerRoutine);
         }

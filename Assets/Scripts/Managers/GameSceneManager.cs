@@ -151,10 +151,6 @@ public class GameSceneManager : MonoBehaviour
         PlacePlayer(spawnId);
         OnRoomLoaded?.Invoke(roomName);
 
-        // Give the camera a couple of frames to settle on the player before revealing.
-        yield return null;
-        yield return null;
-
         SetPlayerFrozen(false);
         yield return Fade(0f);
 
@@ -187,6 +183,10 @@ public class GameSceneManager : MonoBehaviour
         }
 
         OnPlayerRepositioned?.Invoke(player);
+
+        CameraFollow cameraFollow = FindFirstObjectByType<CameraFollow>();
+        if (cameraFollow != null)
+            cameraFollow.SnapToTarget();
     }
 
     private void SetPlayerFrozen(bool frozen)

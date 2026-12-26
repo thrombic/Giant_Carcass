@@ -168,7 +168,7 @@ MonoBehaviour:
   player: {fileID: 0}
   playerTag: Player
   firstRoom: Room_01
-  defaultSpawnId: Default
+  defaultSpawnId: Left
   fadeDuration: 0.35
 --- !u!1 &797706366
 GameObject:

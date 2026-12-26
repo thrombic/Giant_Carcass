@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
   targetScene: GymScene
-  targetSpawnId: GymRight
+  targetSpawnId: Right
   playerTag: Player
   requireInteract: 0
   interactKey: 119
@@ -209,7 +209,7 @@ Transform:
   m_GameObject: {fileID: 679269004}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -39.34, y: 3.36, z: 0}
+  m_LocalPosition: {x: -39.34, y: 0.119814396, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -379,7 +379,7 @@ Transform:
   m_GameObject: {fileID: 911524713}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -38, y: 3.6, z: 0}
+  m_LocalPosition: {x: -38, y: 0.35981464, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -397,7 +397,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed670bdc1fdaf7c4ba9b924f603b56bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
-  id: ObstacleLeft
+  id: Left
   faceDirection: 0
 --- !u!1 &1021926280
 GameObject:
@@ -562,7 +562,7 @@ Transform:
   m_GameObject: {fileID: 1340293813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -3.2401853, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -587,7 +587,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1551695831177488966, guid: d16b62d2d3483574ba07cc4474141f64, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 11.2303705
+      value: 7.9901853
       objectReference: {fileID: 0}
     - target: {fileID: 1551695831177488966, guid: d16b62d2d3483574ba07cc4474141f64, type: 3}
       propertyPath: m_LocalPosition.z
@@ -935,7 +935,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed670bdc1fdaf7c4ba9b924f603b56bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
-  id: ObstacleRight
+  id: Right
   faceDirection: 0
 --- !u!4 &1806620230
 Transform:
@@ -946,7 +946,7 @@ Transform:
   m_GameObject: {fileID: 1806620228}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 34.8, y: 5, z: 0}
+  m_LocalPosition: {x: 34.8, y: 1.7598147, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1121,7 +1121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
   targetScene: GymScene
-  targetSpawnId: GymLeft
+  targetSpawnId: Left
   playerTag: Player
   requireInteract: 0
   interactKey: 119
@@ -1180,7 +1180,7 @@ Transform:
   m_GameObject: {fileID: 1876656258}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 38.31, y: 3.07, z: 0}
+  m_LocalPosition: {x: 38.31, y: -0.17018557, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
