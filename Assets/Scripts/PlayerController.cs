@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 using static UnityEngine.Rendering.DebugUI;
 using static UnityEngine.UI.Image;
 
@@ -62,6 +63,8 @@ public class PlayerController : MonoBehaviour
     private bool facingLeft = true;
 
     // ?? New Input System: cached input values read from callbacks ??
+    private float targetLightAngle;
+    [SerializeField] private float sharpness = 15f; // ~95% of the way in 0.2s
     [SerializeField] private GameObject flashlight;
     [SerializeField] private GameObject bodyLight;
     [SerializeField] private GameObject jets;
@@ -208,6 +211,7 @@ public class PlayerController : MonoBehaviour
         HandleFlare();
         HandleShooting();
         HandleToggleLight();
+        HandleLight();
 
         fireCooldown -= Time.deltaTime;
 
@@ -434,19 +438,31 @@ public class PlayerController : MonoBehaviour
         if (moveInput.x > 0 && facingLeft) Flip();
         else if (moveInput.x < 0 && !facingLeft) Flip();
 
-        HandleLight();
+        SetLightAngle();
     }
 
     void HandleLight()
     {
-        float angle = facingLeft ? 90: -90;
+        float current = flashlight.transform.eulerAngles.z;
+        if (Mathf.Abs(Mathf.DeltaAngle(current, targetLightAngle)) < 0.1f)
+        {
+            flashlight.transform.rotation = Quaternion.Euler(0f, 0f, targetLightAngle); // snap when close
+            return;
+        }
+        float blend = 1f - Mathf.Exp(-sharpness * Time.deltaTime);
+        float angle = Mathf.LerpAngle(current, targetLightAngle, blend);
+        flashlight.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+    void SetLightAngle()
+    {
         if (moveInput != Vector2.zero)
         {
-            angle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg;
-            flashlight.transform.rotation = Quaternion.Euler(0, 0, angle - 90);
+            float angle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg;
+            targetLightAngle = angle - 90;
         }
         else
-            flashlight.transform.rotation = Quaternion.Euler(0, 0, angle);
+            targetLightAngle = facingLeft ? 90 : -90;
     }
 
     void HandleJump()
