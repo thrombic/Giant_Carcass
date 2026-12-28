@@ -31,6 +31,7 @@ public class PlayerController : MonoBehaviour
 
     public int FlareAmmo => flareAmmo;
     public int MaxFlareAmmo => maxFlareAmmo;
+    private GameObject activeFlare = null;
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -76,6 +77,7 @@ public class PlayerController : MonoBehaviour
     private bool flarePressed;
     private bool firePressed;
     private bool toggleLightPressed;
+    private bool toggleLightHeld;
     private bool aimHeld;
     private bool jetpackHeld;
 
@@ -193,7 +195,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnToggleLight(InputValue value)
     {
-        toggleLightPressed = !isStunned && value.isPressed;
+        toggleLightPressed = toggleLightHeld = !isStunned && value.isPressed;
     }
     
     void FixedUpdate()
@@ -389,10 +391,6 @@ public class PlayerController : MonoBehaviour
                 else
                 {
                     rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, deceleration * Time.fixedDeltaTime);
-
-                    // TODO: perhaps fuel should regen whenever grounded
-                    if (fuel < maxFuel)
-                        fuel = Mathf.Min(fuel + 5, maxFuel);
                 }
             }
             else
@@ -410,10 +408,6 @@ public class PlayerController : MonoBehaviour
                     // simple friction when no input
                     float newX = Mathf.MoveTowards(rb.linearVelocity.x, 0f, deceleration * Time.fixedDeltaTime);
                     rb.linearVelocity = new Vector2(newX, rb.linearVelocity.y);
-
-                    // TODO: perhaps fuel should regen whenever grounded
-                    if (fuel < maxFuel)
-                        fuel = Mathf.Min(fuel + 5, maxFuel);
                 }
             }
 
@@ -421,6 +415,14 @@ public class PlayerController : MonoBehaviour
             {
                 rb.linearVelocityY = 0;
             }
+
+            // TODO: potential for increased fuel regen when standing still
+            /*if (fuel < maxFuel)
+                fuel = Mathf.Min(fuel + 5, maxFuel);*/
+
+            // fuel should regen when grounded and not jetpacking
+            if (fuel < maxFuel && !jetpackHeld)
+                fuel = Mathf.Min(fuel + 5, maxFuel);
         }
         else
         {
@@ -435,8 +437,8 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        if (moveInput.x > 0 && facingLeft) Flip();
-        else if (moveInput.x < 0 && !facingLeft) Flip();
+        if ((moveInput.x > 0 && facingLeft) || moveInput.x < 0 && !facingLeft) 
+            Flip();
 
         SetLightAngle();
     }
@@ -487,7 +489,7 @@ public class PlayerController : MonoBehaviour
         }
         if (!jumpPeaked)
         {
-            if (!jumpHeld && rb.linearVelocity.y > 0)
+            if ((!jumpHeld && !jetpackHeld) && rb.linearVelocity.y > 0)
             {
                 rb.linearVelocityY = 0;
                 jumpPeaked = true;
@@ -512,19 +514,13 @@ public class PlayerController : MonoBehaviour
 
     void HandleFlare()
     {
-        if (!flarePressed || fireCooldown > 0f || flareAmmo <= 0 || flarePrefab == null)
+        if (!flarePressed || fireCooldown > 0f || flareAmmo <= 0 || flarePrefab == null || activeFlare)
             return;
 
         Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
         Vector2 spawnDir = moveInput != Vector2.zero ? moveInput : (facingLeft ? Vector3.left : Vector3.right);
-        GameObject flareObject = Instantiate(flarePrefab, spawnPos, Quaternion.identity);
-        Flare flare = flareObject.GetComponent<Flare>();
-
-        if (flare == null)
-        {
-            Destroy(flareObject);
-            return;
-        }
+        activeFlare = Instantiate(flarePrefab, spawnPos, Quaternion.identity);
+        Flare flare = activeFlare.GetComponent<Flare>();
 
         flare.SetDirection(spawnDir);
         flareAmmo--;
@@ -557,14 +553,18 @@ public class PlayerController : MonoBehaviour
         if (firstLight == flashlight)
         {
             flashlight.SetActive(!flashlight.activeSelf);
-            yield return new WaitForSeconds(0.05f);
+            while (toggleLightHeld)
+                yield return null;
+
             bodyLight.GetComponent<Light2D>().intensity = 1f;
         }
         else
         {
             // body light should always be on, but its intensity will be reduced when flashlight is on
             bodyLight.GetComponent<Light2D>().intensity = 0.05f;
-            yield return new WaitForSeconds(0.05f);
+            while (toggleLightHeld)
+                yield return null;
+
             flashlight.SetActive(!flashlight.activeSelf);
         }
     }
