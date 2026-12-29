@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Rooms/Obstacle.unity
     guid: f44e4cdc0368ce449ad1ef4e68e3cc2e
+  - enabled: 1
+    path: Assets/Scenes/Rooms/SaveRoom.unity
+    guid: 8eda272444ff7974483aea32bc36f991
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

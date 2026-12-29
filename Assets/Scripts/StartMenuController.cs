@@ -200,7 +200,16 @@ public class StartMenuController : MonoBehaviour
             Debug.LogWarning($"StartMenu: scene '{gameSceneName}' isn't in Build Settings (or the name is wrong).");
             return;
         }
-        SceneManager.LoadScene(gameSceneName);
+        GameSceneManager sceneManager = GameSceneManager.Instance;
+        if (sceneManager == null)
+        {
+            Debug.LogError("StartMenu: PersistentScene's GameSceneManager is not loaded.");
+            return;
+        }
+        if (sceneManager.IsTransitioning) return;
+
+        sceneManager.LoadRoom(gameSceneName);
+        SceneManager.UnloadSceneAsync(gameObject.scene);
     }
 
     public void OnOptions()   { Debug.Log("StartMenu: Options");    onOptions?.Invoke(); }
