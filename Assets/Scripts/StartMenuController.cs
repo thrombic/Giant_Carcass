@@ -39,7 +39,9 @@ public class StartMenuController : MonoBehaviour
     [SerializeField] float pulseSpeed = 2.5f;
 
     [Header("Actions")]
-    [Tooltip("Scene loaded by New Game. Must be added to File > Build Profiles / Build Settings.")]
+    [Tooltip("Persistent scene loaded by New Game. Must be added to File > Build Profiles / Build Settings.")]
+    [SerializeField] string persistentSceneName = "PersistentScene";
+    [Tooltip("Room entered after the persistent scene loads.")]
     [SerializeField] string gameSceneName = "GymScene";
     public UnityEvent onOptions;
     public UnityEvent onCoolStuff;
@@ -51,6 +53,7 @@ public class StartMenuController : MonoBehaviour
     float titleY;
     int lastW, lastH;
     CanvasGroup[] buttonGroups;
+    bool isStartingGame;
 
     float ViewHeight => menuCamera.orthographicSize * 2f;
     float MenuY => titleY - ViewHeight;
@@ -190,6 +193,18 @@ public class StartMenuController : MonoBehaviour
 
     public void OnNewGame()
     {
+        if (isStartingGame) return;
+
+        if (string.IsNullOrEmpty(persistentSceneName))
+        {
+            Debug.LogWarning("StartMenu: persistentSceneName is empty.");
+            return;
+        }
+        if (!Application.CanStreamedLevelBeLoaded(persistentSceneName))
+        {
+            Debug.LogWarning($"StartMenu: scene '{persistentSceneName}' isn't in Build Settings (or the name is wrong).");
+            return;
+        }
         if (string.IsNullOrEmpty(gameSceneName))
         {
             Debug.LogWarning("StartMenu: gameSceneName is empty.");
@@ -200,13 +215,40 @@ public class StartMenuController : MonoBehaviour
             Debug.LogWarning($"StartMenu: scene '{gameSceneName}' isn't in Build Settings (or the name is wrong).");
             return;
         }
+
+        isStartingGame = true;
+        StartCoroutine(StartGame());
+    }
+
+    IEnumerator StartGame()
+    {
+        Scene persistentScene = SceneManager.GetSceneByName(persistentSceneName);
+        if (!persistentScene.isLoaded)
+        {
+            AsyncOperation load = SceneBootstrapper.LoadPersistentScene(persistentSceneName);
+            if (load == null)
+            {
+                Debug.LogError($"StartMenu: failed to load persistent scene '{persistentSceneName}'.");
+                isStartingGame = false;
+                yield break;
+            }
+
+            while (!load.isDone) yield return null;
+            yield return null;
+        }
+
         GameSceneManager sceneManager = GameSceneManager.Instance;
         if (sceneManager == null)
         {
-            Debug.LogError("StartMenu: PersistentScene's GameSceneManager is not loaded.");
-            return;
+            Debug.LogError($"StartMenu: scene '{persistentSceneName}' does not contain an active GameSceneManager.");
+            isStartingGame = false;
+            yield break;
         }
-        if (sceneManager.IsTransitioning) return;
+        if (sceneManager.IsTransitioning)
+        {
+            isStartingGame = false;
+            yield break;
+        }
 
         sceneManager.LoadRoom(gameSceneName);
         SceneManager.UnloadSceneAsync(gameObject.scene);

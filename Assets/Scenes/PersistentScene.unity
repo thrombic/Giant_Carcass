@@ -167,7 +167,7 @@ MonoBehaviour:
   fadeGroup: {fileID: 1942851089}
   player: {fileID: 0}
   playerTag: Player
-  firstRoom: Room_01
+  firstRoom: GymScene
   defaultSpawnId: Left
   fadeDuration: 0.35
 --- !u!1 &797706366

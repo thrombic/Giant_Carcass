@@ -23,7 +23,7 @@ public class GameSceneManager : MonoBehaviour
     [SerializeField] private string playerTag = "Player"; // fallback if player isn't assigned
 
     [Header("Settings")]
-    [SerializeField] private string firstRoom = "Room_01";
+    [SerializeField] private string firstRoom = "GymScene";
     [SerializeField] private string defaultSpawnId = "Default";
     [SerializeField] private float fadeDuration = 0.35f;
 
