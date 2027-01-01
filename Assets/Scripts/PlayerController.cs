@@ -71,6 +71,19 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject jets;
 
     private Vector2 moveInput;
+    private SaveStation nearbySaveStation;
+    private Vector2 EffectiveMoveInput
+    {
+        get
+        {
+            Vector2 input = moveInput;
+            if (nearbySaveStation != null && Keyboard.current != null &&
+                Keyboard.current.wKey.isPressed)
+                input.y = 0f;
+
+            return input;
+        }
+    }
     private bool jumpPressed;
     private bool jumpHeld;
     private bool jumpPeaked;
@@ -152,6 +165,32 @@ public class PlayerController : MonoBehaviour
     public void OnMove(InputValue value)
     {
         moveInput = value.Get<Vector2>();
+    }
+
+    public void OnInteract(InputValue value)
+    {
+        if (value.isPressed && !isStunned)
+            nearbySaveStation?.Interact(this);
+    }
+
+    private void Update()
+    {
+        if (isStunned || nearbySaveStation == null || Keyboard.current == null ||
+            !Keyboard.current.wKey.wasPressedThisFrame)
+            return;
+
+        nearbySaveStation.Interact(this);
+    }
+
+    public void SetNearbySaveStation(SaveStation station)
+    {
+        nearbySaveStation = station;
+    }
+
+    public void ClearNearbySaveStation(SaveStation station)
+    {
+        if (nearbySaveStation == station)
+            nearbySaveStation = null;
     }
 
     /// <summary>Called by PlayerInput when the Jump action fires.</summary>
@@ -276,7 +315,7 @@ public class PlayerController : MonoBehaviour
 
             // raycastAngle <= maxSlopeAngle is useful for slopes that are too steep to stand on
             bool isValidAngle = raycastAngle <= maxSlopeAngle;
-            bool isJumpingUp = rb.linearVelocity.y > 0.1f && !onSlope && moveInput.x == 0;
+            bool isJumpingUp = rb.linearVelocity.y > 0.1f && !onSlope && EffectiveMoveInput.x == 0;
 
             isGrounded = isValidAngle && !isJumpingUp;
         }
@@ -332,17 +371,18 @@ public class PlayerController : MonoBehaviour
     void HandleJetpack()
     {
         // while jetpacking, increase change in x and/or y velocity based on input, and reduce fuel
-        if (jetpackHeld && moveInput != Vector2.zero && fuel > 0)
+        Vector2 input = EffectiveMoveInput;
+        if (jetpackHeld && input != Vector2.zero && fuel > 0)
         {
             rb.gravityScale = defaultGravityScale;
-            float angle = Mathf.Atan2(-moveInput.y, -moveInput.x) * Mathf.Rad2Deg;
+            float angle = Mathf.Atan2(-input.y, -input.x) * Mathf.Rad2Deg;
             if (facingLeft)
                 angle -= 180;
 
             jets.transform.rotation = Quaternion.Euler(0, 0, angle);
             jets.SetActive(true);
 
-            rb.AddForce(moveInput * jetpackForce);
+            rb.AddForce(input * jetpackForce);
             fuel -= 1;
         }
         else
@@ -353,8 +393,8 @@ public class PlayerController : MonoBehaviour
     {
         if (aimHeld && isGrounded)
         {
-            if (moveInput.x > 0 && facingLeft) Flip();
-            else if (moveInput.x < 0 && !facingLeft) Flip();
+            if (EffectiveMoveInput.x > 0 && facingLeft) Flip();
+            else if (EffectiveMoveInput.x < 0 && !facingLeft) Flip();
 
             // TODO: gun and eyes should follow aim direction
         }
@@ -362,6 +402,8 @@ public class PlayerController : MonoBehaviour
 
     void HandleMovement()
     {
+        Vector2 input = EffectiveMoveInput;
+
         // moveInput.x replaces Input.GetAxisRaw("Horizontal")
         if (isGrounded)
         {
@@ -376,9 +418,9 @@ public class PlayerController : MonoBehaviour
                 // straight sideways, which would fight the collider on
                 // steeper curves/ramps.
                 Vector2 slopeDir = new Vector2(groundNormal.y, -groundNormal.x);
-                Vector2 targetDir = slopeDir * moveInput.x;
+                Vector2 targetDir = slopeDir * input.x;
 
-                if (!aimHeld && moveInput.x != 0)
+                if (!aimHeld && input.x != 0)
                 {
                     Vector2 targetVelocity = targetDir * maxSpeed;
                     rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, targetVelocity, acceleration * Time.fixedDeltaTime);
@@ -397,9 +439,9 @@ public class PlayerController : MonoBehaviour
             {
                 rb.gravityScale = defaultGravityScale;
 
-                if (!aimHeld && moveInput.x != 0)
+                if (!aimHeld && input.x != 0)
                 {
-                    float targetX = moveInput.x * maxSpeed;
+                    float targetX = input.x * maxSpeed;
                     float newX = Mathf.MoveTowards(rb.linearVelocity.x, targetX, acceleration * Time.fixedDeltaTime);
                     rb.linearVelocity = new Vector2(newX, rb.linearVelocity.y);
                 }
@@ -428,16 +470,16 @@ public class PlayerController : MonoBehaviour
         {
             rb.gravityScale = defaultGravityScale;
 
-            if (!aimHeld && moveInput.x != 0)
+            if (!aimHeld && input.x != 0)
             {
                 float maxSpeed = (jetpackHeld && fuel > 0) ? moveSpeed * 2f : moveSpeed;
-                float targetX = moveInput.x * maxSpeed;
+                float targetX = input.x * maxSpeed;
                 float newX = Mathf.MoveTowards(rb.linearVelocity.x, targetX, acceleration * Time.fixedDeltaTime);
                 rb.linearVelocity = new Vector2(newX, rb.linearVelocity.y);
             }
         }
 
-        if ((moveInput.x > 0 && facingLeft) || moveInput.x < 0 && !facingLeft) 
+        if ((input.x > 0 && facingLeft) || input.x < 0 && !facingLeft)
             Flip();
 
         SetLightAngle();
@@ -458,9 +500,10 @@ public class PlayerController : MonoBehaviour
 
     void SetLightAngle()
     {
-        if (moveInput != Vector2.zero)
+        Vector2 input = EffectiveMoveInput;
+        if (input != Vector2.zero)
         {
-            float angle = Mathf.Atan2(moveInput.y, moveInput.x) * Mathf.Rad2Deg;
+            float angle = Mathf.Atan2(input.y, input.x) * Mathf.Rad2Deg;
             targetLightAngle = angle - 90;
         }
         else
@@ -505,7 +548,8 @@ public class PlayerController : MonoBehaviour
             fireCooldown = fireRate;
             // Spawn from firePoint if assigned, otherwise fall back to transform
             Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
-            Vector2 spawnDir = moveInput != Vector2.zero ? moveInput : (facingLeft ? Vector3.left : Vector3.right);
+            Vector2 input = EffectiveMoveInput;
+            Vector2 spawnDir = input != Vector2.zero ? input : (facingLeft ? Vector3.left : Vector3.right);
             Instantiate(bulletPrefab, spawnPos, Quaternion.identity)
                 .GetComponent<Bullet>().SetDirection(spawnDir);
             //AudioManager.Instance.PlayShoot();
@@ -518,7 +562,8 @@ public class PlayerController : MonoBehaviour
             return;
 
         Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
-        Vector2 spawnDir = moveInput != Vector2.zero ? moveInput : (facingLeft ? Vector3.left : Vector3.right);
+        Vector2 input = EffectiveMoveInput;
+        Vector2 spawnDir = input != Vector2.zero ? input : (facingLeft ? Vector3.left : Vector3.right);
         activeFlare = Instantiate(flarePrefab, spawnPos, Quaternion.identity);
         Flare flare = activeFlare.GetComponent<Flare>();
 

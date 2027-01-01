@@ -3,12 +3,8 @@ using UnityEngine.SceneManagement;
 
 public static class SceneBootstrapper
 {
-    const string SceneName = "PersistentScene"; // change this
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void LoadExtraScene()
+    public static AsyncOperation LoadPersistentScene(string sceneName)
     {
-        if (!SceneManager.GetSceneByName(SceneName).isLoaded)
-            SceneManager.LoadScene(SceneName, LoadSceneMode.Additive);
+        return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
     }
 }

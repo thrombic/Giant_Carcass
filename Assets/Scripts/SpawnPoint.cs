@@ -9,6 +9,7 @@ public class SpawnPoint : MonoBehaviour
 {
     private static readonly List<SpawnPoint> All = new List<SpawnPoint>();
 
+    [Tooltip("Must be unique among SpawnPoints in this loaded room.")]
     [SerializeField] private string id = "Default";
     [Tooltip("1 = face right, -1 = face left, 0 = leave as is")]
     [SerializeField] private int faceDirection = 0;

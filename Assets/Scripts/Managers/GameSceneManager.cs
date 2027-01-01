@@ -23,7 +23,7 @@ public class GameSceneManager : MonoBehaviour
     [SerializeField] private string playerTag = "Player"; // fallback if player isn't assigned
 
     [Header("Settings")]
-    [SerializeField] private string firstRoom = "Room_01";
+    [SerializeField] private string firstRoom = "GymScene";
     [SerializeField] private string defaultSpawnId = "Default";
     [SerializeField] private float fadeDuration = 0.35f;
 
@@ -32,6 +32,7 @@ public class GameSceneManager : MonoBehaviour
     public static event Action<string> OnRoomLoaded;             // room loaded + player placed, screen still black
     public static event Action<GameObject> OnPlayerRepositioned; // player warped (snap/warp your camera here)
     public static event Action OnTransitionFinished;
+    public static event Action<string, string> OnCheckpointChanged;
 
     public bool IsTransitioning { get; private set; }
     public GameObject Player => player;
@@ -69,25 +70,43 @@ public class GameSceneManager : MonoBehaviour
 
     private void Start()
     {
-        // EDITOR WORKFLOW: if you have a room scene already open next to the
-        // Persistent scene (right click scene > Add Open Scene), use it as-is.
+        // Use an already-loaded room, such as when the game is launched from one.
+        bool startMenuLoaded = false;
         for (int i = 0; i < SceneManager.sceneCount; i++)
         {
             Scene s = SceneManager.GetSceneAt(i);
             if (s == gameObject.scene) continue;
+            if (s.name == "StartMenu")
+            {
+                startMenuLoaded = true;
+                continue;
+            }
 
             currentRoom = s;
             SceneManager.SetActiveScene(s);
+            SetFade(1f);
+            if (LoadGame()) return;
+
             visitedRooms.Add(s.name);
             checkpointRoom = s.name;
+            checkpointSpawnId = defaultSpawnId;
             PlacePlayer(defaultSpawnId);
+            OnRoomLoaded?.Invoke(s.name);
             SetFade(0f);
             return;
         }
 
-        // Normal start: black screen, then load the first room.
+        if (startMenuLoaded)
+        {
+            SetFade(0f);
+            return;
+        }
+
         SetFade(1f);
+        if (LoadGame()) return;
+
         checkpointRoom = firstRoom;
+        checkpointSpawnId = defaultSpawnId;
         LoadRoom(firstRoom, defaultSpawnId);
     }
 
@@ -112,6 +131,32 @@ public class GameSceneManager : MonoBehaviour
     {
         checkpointRoom = CurrentRoomName;
         checkpointSpawnId = spawnId;
+    }
+
+    public bool SaveCheckpoint(string spawnId)
+    {
+        if (string.IsNullOrWhiteSpace(CurrentRoomName))
+        {
+            Debug.LogError("[GameSceneManager] Cannot save a checkpoint before a room is loaded.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(spawnId))
+        {
+            Debug.LogError("[GameSceneManager] Cannot save a checkpoint without a spawn point id.");
+            return false;
+        }
+
+        SetCheckpoint(spawnId);
+        visitedRooms.Add(checkpointRoom);
+        Save();
+        OnCheckpointChanged?.Invoke(checkpointRoom, checkpointSpawnId);
+        return true;
+    }
+
+    public bool IsSavedCheckpoint(string roomName, string spawnId)
+    {
+        return checkpointRoom == roomName && checkpointSpawnId == spawnId;
     }
 
     /// <summary>Call after the player dies. Reloads the checkpoint room (which also resets it).</summary>
@@ -253,12 +298,24 @@ public class GameSceneManager : MonoBehaviour
         if (!PlayerPrefs.HasKey(SaveKey)) return false;
 
         var data = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(SaveKey));
+        if (data == null || string.IsNullOrWhiteSpace(data.checkpointRoom) ||
+            !Application.CanStreamedLevelBeLoaded(data.checkpointRoom))
+        {
+            Debug.LogWarning("[GameSceneManager] Saved game is invalid or its checkpoint room is not in Build Settings.");
+            return false;
+        }
+
         visitedRooms.Clear();
-        foreach (string r in data.visited) visitedRooms.Add(r);
+        if (data.visited != null)
+            foreach (string r in data.visited)
+                if (!string.IsNullOrWhiteSpace(r)) visitedRooms.Add(r);
 
         checkpointRoom = data.checkpointRoom;
-        checkpointSpawnId = data.checkpointSpawnId;
+        checkpointSpawnId = string.IsNullOrWhiteSpace(data.checkpointSpawnId)
+            ? defaultSpawnId
+            : data.checkpointSpawnId;
 
+        OnCheckpointChanged?.Invoke(checkpointRoom, checkpointSpawnId);
         LoadRoom(checkpointRoom, checkpointSpawnId);
         return true;
     }
