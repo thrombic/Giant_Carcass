@@ -17,6 +17,7 @@ public class PauseMenu : MonoBehaviour
     private Image[] tabImages;
     private GameObject ownEventSystem;
     private bool paused;
+    private ExplorationMap map;
     private bool inStartMenu;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -38,6 +39,7 @@ public class PauseMenu : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         inStartMenu = SceneManager.GetActiveScene().name == StartMenuScene;
+        map = gameObject.AddComponent<ExplorationMap>();
         BuildUI();
         root.SetActive(false);
 
@@ -75,6 +77,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = value ? 0f : 1f;
         AudioListener.pause = value;
         root.SetActive(value);
+        map.SetPaused(value);
 
         if (value)
         {
@@ -109,7 +112,7 @@ public class PauseMenu : MonoBehaviour
 
         var canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000;
+        canvas.sortingOrder = 1100;
 
         var scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -158,7 +161,8 @@ public class PauseMenu : MonoBehaviour
             // Panel (swap the placeholder label for real content later)
             var panel = NewRect("Panel_" + TabNames[i], content);
             Stretch(panel);
-            AddLabel(panel, TabNames[i] + " (coming soon)", 40);
+            if (index == 0) map.Build(panel);
+            else AddLabel(panel, TabNames[i] + " (coming soon)", 40);
             panels[i] = panel.gameObject;
         }
     }

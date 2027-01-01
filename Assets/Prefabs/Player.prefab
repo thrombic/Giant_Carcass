@@ -5129,6 +5129,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterController
   moveSpeed: 12
+  stepA: {fileID: 8300000, guid: bb14eaceb0224c82b35f7409e514cf92, type: 3}
+  stepB: {fileID: 8300000, guid: 07e7354cb80f41c3b6e820ddff74a031, type: 3}
+  stepVolume: 0.08
+  jumpClip: {fileID: 8300000, guid: 8b521a3779fd436da2aa4b90648a11b0, type: 3}
+  thrustClip: {fileID: 8300000, guid: 8b521a3779fd436da2aa4b90648a11b1, type: 3}
+  thrustVolume: 0.1
   acceleration: 60
   deceleration: 80
   jumpForce: 30

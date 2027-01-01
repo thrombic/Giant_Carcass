@@ -226,6 +226,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GasBubble
   rayDistance: 0.01
+  popClip: {fileID: 8300000, guid: 51e1c77e4d61486ba83325fbb479810c, type: 3}
+  popVolume: 0.12
 --- !u!50 &1156902918533203324
 Rigidbody2D:
   serializedVersion: 5

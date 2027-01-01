@@ -11,6 +11,8 @@ public abstract class EnemyBase : MonoBehaviour
 
     [Header("Drops")]
     public DropTable dropTable;
+    [SerializeField] private AudioClip deathClip;
+    [SerializeField, Range(0,1)] private float deathVolume = 0.08f;
 
     protected int currentHealth;
     protected bool isDead;
@@ -73,6 +75,13 @@ public abstract class EnemyBase : MonoBehaviour
             return;
 
         isDead = true;
+        if (deathClip)
+        {
+            var voice = new GameObject("Enemy death").AddComponent<AudioSource>();
+            voice.transform.position = transform.position;
+            voice.PlayOneShot(deathClip, deathVolume);
+            Destroy(voice.gameObject, deathClip.length + 0.1f);
+        }
         OnDeath();
         if (dropTable != null)
             dropTable.TrySpawnDrop(transform.position);

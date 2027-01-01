@@ -3,8 +3,8 @@ using UnityEngine;
 public class StarfleaAmbientAudio : MonoBehaviour
 {
     public AudioClip loopClip;
-    [Range(0f, 1f)] public float quietVolume = 0.12f;
-    [Range(0f, 1f)] public float closeVolume = 1f;
+    [Range(0f, 1f)] public float quietVolume = 0.03f;
+    [Range(0f, 1f)] public float closeVolume = 0.25f;
     public bool proximityBoostEnabled = true;
     [Min(0f)] public float fullVolumeDistanceInPlayerRadii = 5f;
     [Min(0f)] public float fadeDistanceInPlayerRadii = 3f;

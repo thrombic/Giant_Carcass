@@ -582,6 +582,44 @@ Transform:
   m_Children: []
   m_Father: {fileID: 634270596}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2018842001
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2018842002}
+  - component: {fileID: 2018842003}
+  - component: {fileID: 2018842004}
+  m_Layer: 0
+  m_Name: Gym Save + Map
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &2018842002
+Transform:
+  m_GameObject: {fileID: 2018842001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 84, y: -4.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &2018842003
+MonoBehaviour:
+  m_GameObject: {fileID: 2018842001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: ed670bdc1fdaf7c4ba9b924f603b56bd, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
+  id: GymStation
+  faceDirection: 0
+--- !u!114 &2018842004
+MonoBehaviour:
+  m_GameObject: {fileID: 2018842001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: c0f849ff18aa46529b183942c63d110a, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::MapPoint
+  station: 1
+  stationArt: {fileID: 21300000, guid: edf86084f76543b7ae6a01fb25f2b434, type: 3}
+  savedArt: {fileID: 21300000, guid: d9ed7138aa6d4f45975724165c009314, type: 3}
+  radius: 6
 --- !u!1 &284120687
 GameObject:
   m_ObjectHideFlags: 0
@@ -3580,10 +3618,25 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61fe9a2b4b139cd419ef6b08c121ff38, type: 3}
+--- !u!1001 &2000000200
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b49ffdc0e005e3a4c9b88e52b44198ce, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 2000000200}
+  - {fileID: 2018842002}
   - {fileID: 1037704253}
   - {fileID: 54177749}
   - {fileID: 634270596}

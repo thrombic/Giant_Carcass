@@ -170,6 +170,7 @@ MonoBehaviour:
   contactDamage: 1
   healthSystem: {fileID: 0}
   dropTable: {fileID: 11400000, guid: a85c33b9ac414aa58ba327fbb34d9c53, type: 2}
+  deathClip: {fileID: 8300000, guid: 8b521a3779fd436da2aa4b90648a11b3, type: 3}
   dormantSpeed: 1.2
   idleRadius: 1.25
   idleFrequency: 0.45

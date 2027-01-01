@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Attach to a unit quad under the orthographic gameplay camera.
-[ExecuteAlways, DefaultExecutionOrder(100), DisallowMultipleComponent]
+// Room-owned quad: only sample the current view; never modify the camera.
+[DefaultExecutionOrder(100), DisallowMultipleComponent]
 [RequireComponent(typeof(MeshRenderer), typeof(MeshFilter))]
 public sealed class ParallaxLayer : MonoBehaviour
 {
@@ -21,7 +21,6 @@ public sealed class ParallaxLayer : MonoBehaviour
 
     private void OnEnable()
     {
-        view = GetComponentInParent<Camera>();
         quad = GetComponent<MeshRenderer>();
         properties = new MaterialPropertyBlock();
         UpdateLayer();
@@ -31,7 +30,9 @@ public sealed class ParallaxLayer : MonoBehaviour
 
     private void UpdateLayer()
     {
-        if (view == null || !view.orthographic || quad.sharedMaterial == null)
+        view = Camera.main;
+        quad.enabled = view != null && view.orthographic;
+        if (!quad.enabled || quad.sharedMaterial == null)
             return;
 
         Texture texture = quad.sharedMaterial.mainTexture;
@@ -44,6 +45,8 @@ public sealed class ParallaxLayer : MonoBehaviour
 
         float tileHeight = tileWidth * texture.height / texture.width;
         Vector3 cameraPosition = view.transform.position;
+        transform.position = cameraPosition + view.transform.forward * 10f;
+        transform.rotation = view.transform.rotation;
         float tilesX = width / tileWidth;
         float tilesY = height / tileHeight;
         // Anchor the sampled region at the camera's absolute position so room snaps

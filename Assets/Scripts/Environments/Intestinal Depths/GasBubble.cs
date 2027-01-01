@@ -3,6 +3,9 @@ using UnityEngine;
 public class GasBubble : MonoBehaviour
 {
     private float lifetime = 10;
+    [SerializeField] private AudioClip popClip;
+    [SerializeField, Range(0,1)] private float popVolume = 0.12f;
+    private bool popped;
     private Rigidbody2D rb;
     private bool objAbove = false;
 
@@ -49,7 +52,7 @@ public class GasBubble : MonoBehaviour
         if (collision.gameObject.CompareTag("Bullet"))
         {
             Destroy(collision.gameObject);
-            Destroy(gameObject);
+            Pop();
         }
     }
 
@@ -71,6 +74,21 @@ public class GasBubble : MonoBehaviour
         
         lifetime -= Time.deltaTime;
         if (lifetime <= 0)
-            Destroy(gameObject);
+            Pop();
+    }
+
+    private void Pop()
+    {
+        if (popped) return;
+        popped = true;
+        if (popClip)
+        {
+            var emitter = new GameObject("Bubble Pop");
+            emitter.transform.position = transform.position;
+            var source = emitter.AddComponent<AudioSource>();
+            source.PlayOneShot(popClip, popVolume);
+            Destroy(emitter, popClip.length + 0.1f);
+        }
+        Destroy(gameObject);
     }
 }

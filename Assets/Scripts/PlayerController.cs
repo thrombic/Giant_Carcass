@@ -84,6 +84,16 @@ public class PlayerController : MonoBehaviour
             return input;
         }
     }
+    [SerializeField] private AudioClip stepA, stepB;
+    [SerializeField, Range(0,1)] private float stepVolume = 0.08f;
+    [SerializeField, Min(0.1f)] private float stepDistance = 4f;
+    private AudioSource stepSource;
+    [SerializeField] private AudioClip jumpClip, thrustClip;
+    [SerializeField, Range(0,1)] private float thrustVolume = 0.1f;
+    private AudioSource thrustSource;
+    private bool thrustActive;
+    private float stepProgress;
+    private bool secondStep;
     private bool jumpPressed;
     private bool jumpHeld;
     private bool jumpPeaked;
@@ -249,6 +259,7 @@ public class PlayerController : MonoBehaviour
 
         HandleJetpack();
         HandleJump();
+        HandleFootsteps();
         HandleFlare();
         HandleShooting();
         HandleToggleLight();
@@ -261,6 +272,52 @@ public class PlayerController : MonoBehaviour
         firePressed = false;
         flarePressed = false;
         toggleLightPressed = false;
+    }
+
+    private void HandleFootsteps()
+    {
+        if (!rb.simulated || !controlsEnabled || isStunned || !isGrounded || jetpackHeld ||
+            aimHeld || Mathf.Abs(moveInput.x) < 0.1f || Mathf.Abs(rb.linearVelocity.x) < 0.2f)
+        {
+            stepProgress = 0f;
+            return;
+        }
+        stepProgress += Mathf.Abs(rb.linearVelocity.x) * Time.fixedDeltaTime;
+        if (stepProgress < stepDistance) return;
+        stepProgress = 0f;
+        var clip = secondStep ? stepB : stepA;
+        secondStep = !secondStep;
+        PlayMovementSound(clip, stepVolume);
+    }
+
+    private void PlayMovementSound(AudioClip clip, float volume)
+    {
+        if (!clip) return;
+        if (!stepSource)
+        {
+            stepSource = gameObject.AddComponent<AudioSource>();
+            stepSource.playOnAwake = false;
+        }
+        stepSource.PlayOneShot(clip, volume);
+    }
+
+    public void PlayWalkedExit()
+    {
+        if (isGrounded && !isStunned && !jetpackHeld && Mathf.Abs(moveInput.x) > 0.1f && Mathf.Abs(rb.linearVelocity.x) > 0.2f)
+            StartCoroutine(ExitSteps());
+    }
+
+    private System.Collections.IEnumerator ExitSteps()
+    {
+        PlayMovementSound(stepA, 0.06f);
+        yield return new WaitForSeconds(0.85f * stepDistance / Mathf.Max(1f, moveSpeed));
+        PlayMovementSound(stepB, 0.06f);
+    }
+
+    private void StopThrustSound()
+    {
+        if (thrustSource && thrustActive) thrustSource.Stop();
+        thrustActive = false;
     }
 
     /// <summary>
@@ -356,6 +413,7 @@ public class PlayerController : MonoBehaviour
 
         if (enabled)
             return;
+        StopThrustSound();
 
         jumpHeld = false;
         aimHeld = false;
@@ -372,8 +430,17 @@ public class PlayerController : MonoBehaviour
     {
         // while jetpacking, increase change in x and/or y velocity based on input, and reduce fuel
         Vector2 input = EffectiveMoveInput;
-        if (jetpackHeld && input != Vector2.zero && fuel > 0)
+        if (rb.simulated && jetpackHeld && input != Vector2.zero && fuel > 0)
         {
+            if (!thrustActive && thrustClip)
+            {
+                if (!thrustSource) thrustSource = gameObject.AddComponent<AudioSource>();
+                thrustSource.clip = thrustClip;
+                thrustSource.volume = thrustVolume;
+                thrustSource.loop = false;
+                thrustSource.Play();
+                thrustActive = true;
+            }
             rb.gravityScale = defaultGravityScale;
             float angle = Mathf.Atan2(-input.y, -input.x) * Mathf.Rad2Deg;
             if (facingLeft)
@@ -386,7 +453,10 @@ public class PlayerController : MonoBehaviour
             fuel -= 1;
         }
         else
+        {
+            StopThrustSound();
             jets.SetActive(false);
+        }
     }
 
     void HandleAim()
@@ -521,6 +591,7 @@ public class PlayerController : MonoBehaviour
 
         if (jumpPressed && isGrounded)
         {
+            if (rb.simulated) PlayMovementSound(jumpClip, 0.08f);
             jumpPeaked = false;
             isGrounded = false;
             rb.gravityScale = defaultGravityScale;

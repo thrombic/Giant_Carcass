@@ -5903,8 +5903,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::StarfleaAmbientAudio
   loopClip: {fileID: 8300000, guid: 0f9514566e684c278436c70b301a39ac, type: 3}
-  quietVolume: 0.12
-  closeVolume: 1
+  quietVolume: 0.03
+  closeVolume: 0.25
   proximityBoostEnabled: 1
   fullVolumeDistanceInPlayerRadii: 5
   fadeDistanceInPlayerRadii: 3

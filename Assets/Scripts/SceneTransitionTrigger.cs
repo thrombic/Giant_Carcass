@@ -38,7 +38,10 @@ public class SceneTransitionTrigger : MonoBehaviour
 
     private void Go()
     {
-        if (GameSceneManager.Instance != null)
-            GameSceneManager.Instance.LoadRoom(targetScene, targetSpawnId);
+        var manager = GameSceneManager.Instance;
+        if (!manager || manager.IsTransitioning || !Application.CanStreamedLevelBeLoaded(targetScene)) return;
+        if (manager.Player && manager.Player.TryGetComponent(out PlayerController player))
+            player.PlayWalkedExit();
+        manager.LoadRoom(targetScene, targetSpawnId);
     }
 }

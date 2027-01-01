@@ -10,7 +10,7 @@ public sealed class HealthPickup : MonoBehaviour
 
     [Header("Pickup Audio")]
     public AudioClip pickupSound;
-    [Range(0f, 1f)] public float pickupVolume = 0.75f;
+    [Range(0f, 1f)] public float pickupVolume = 0.1875f;
 
     private static AudioSource pickupAudioSource;
 

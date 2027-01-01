@@ -146,4 +146,4 @@ MonoBehaviour:
   pulseScale: 0.08
   pulseBrightness: 0.15
   pickupSound: {fileID: 8300000, guid: d6c03ba678ee4a58b2cba4d042d5b9ae, type: 3}
-  pickupVolume: 0.75
+  pickupVolume: 0.1875
