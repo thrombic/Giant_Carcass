@@ -1120,7 +1120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7fae1cf42f89154182cd8d5b19160ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
-  targetScene: GymScene
+  targetScene: SaveRoom
   targetSpawnId: Left
   playerTag: Player
   requireInteract: 0
